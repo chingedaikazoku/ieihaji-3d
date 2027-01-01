@@ -1173,6 +1173,73 @@
   body.space-ui .light-value{color:#ffe94a;}
   body.space-ui #btn-light.on, body.space-ui #btn-light-paint.on{
     background:linear-gradient(180deg,#ff7ab8,#d63d84); color:#fff;}
+
+  /* ---------- 名前入力 (public version): first-visit gate ----------
+     A retro window over the whole page, in the same yumekawa
+     style as the quiz / manual popups. Shown once, until a name
+     (or no name) is chosen and saved; reopened from the manual. */
+  #name-gate{position:fixed; inset:0; z-index:200;
+    display:flex; align-items:center; justify-content:center;
+    padding:16px; background:rgba(107,74,99,.38);}
+  #name-gate[hidden]{display:none;}
+  #name-card{width:min(92vw,430px); max-height:calc(100dvh - 32px);
+    overflow-y:auto; padding:12px 16px 16px;
+    background:linear-gradient(180deg,#ffd6ec 0 44px,#fffdf7 44px,#fff6ee);
+    border:2.5px solid var(--pink-deep); outline:2px solid #fff;
+    outline-offset:-6px; border-radius:3px;
+    box-shadow:6px 6px 0 rgba(160,90,140,.4);}
+  #name-title{font-size:19px; letter-spacing:.06em; color:var(--ink);
+    margin:2px 0 14px; line-height:1.35;}
+  #name-title::before{content:"\2605 "; color:var(--pink-deep);}
+  #name-label{display:block; font-size:13.5px; color:var(--ink-soft);
+    margin-bottom:6px;}
+  #name-input{width:100%; height:48px; padding:6px 12px;
+    border:2px solid #fff; border-radius:5px; background:#fffdf7;
+    color:var(--ink); font-family:inherit; font-size:19px;
+    letter-spacing:.04em;
+    box-shadow:inset 2px 2px 0 rgba(160,110,180,.4),
+      inset -2px -2px 0 rgba(255,255,255,.8);}
+  #name-input:focus{outline:3px solid var(--pink-deep); outline-offset:1px;}
+  #name-preview{min-height:1.5em; margin:10px 2px 2px; font-size:14.5px;
+    line-height:1.5; color:var(--pink-deep); overflow-wrap:anywhere;}
+  #name-note{margin:6px 2px 14px; font-size:12.5px; line-height:1.65;
+    color:var(--ink-soft);}
+  #name-actions{display:flex; flex-direction:column; gap:8px;}
+  .name-btn{min-height:46px; padding:8px 12px; border-radius:3px;
+    cursor:pointer; border:2px solid #fff; font-family:inherit;
+    font-size:16px; letter-spacing:.05em; color:var(--ink);
+    background:linear-gradient(180deg,#fffaf2,#f6e3f2);
+    box-shadow:inset 2px 2px 0 #ffffff,
+      inset -2px -2px 0 rgba(160,110,180,.5), 3px 3px 0 rgba(107,74,99,.32);}
+  .name-btn:active{transform:translate(1px,1px);}
+  .name-btn:focus-visible{outline:3px solid var(--pink-deep);
+    outline-offset:2px;}
+  #name-start{background:linear-gradient(180deg,#ff8fbe,#e56aa0);
+    color:#fff; font-size:17px;}
+  #name-empty{font-size:14px; color:var(--ink-soft);}
+  #name-cancel{font-size:13.5px; color:var(--ink-soft);
+    background:none; border:none; box-shadow:none;
+    text-decoration:underline; min-height:34px;}
+  #name-cancel[hidden]{display:none;}
+  /* manual: current name + change entry */
+  #manual-name-row{display:flex; flex-wrap:wrap; align-items:center;
+    gap:6px 10px;}
+  #manual-name-current{color:var(--pink-deep); overflow-wrap:anywhere;}
+  #btn-name-change{font-family:inherit; font-size:13px; cursor:pointer;
+    padding:4px 10px; border-radius:3px; border:2px solid #fff;
+    color:var(--ink); background:linear-gradient(180deg,#fffaf2,#f6e3f2);
+    box-shadow:inset 2px 2px 0 #ffffff,
+      inset -2px -2px 0 rgba(160,110,180,.5), 2px 2px 0 rgba(107,74,99,.3);}
+  #btn-name-change:active{transform:translate(1px,1px);}
+  body.psycho-ui #btn-name-change{
+    background:linear-gradient(180deg,#3d0a63,#20043d); color:#ffe94a;
+    border-color:#ff2ea6;}
+  body.bug-ui #btn-name-change{
+    background:linear-gradient(180deg,#2a0a4a,#160233); color:#6ff7ff;
+    border-color:#00e5ff;}
+  body.space-ui #btn-name-change{
+    background:linear-gradient(180deg,#2a165e,#160a38); color:#f3eaff;
+    border-color:#7ab8ff;}
 </style>
 </head>
 <body>
@@ -1549,13 +1616,35 @@
         <li><strong>ぬる</strong> — 家伊羽治を自分で塗り直せます。色はブラウザに保存されます。</li>
         <li><strong>ライト</strong> — 色合い・濃さ・明るさを変えられます。オフにすると家伊羽治だけ影なしになります。</li>
       </ul>
+      <h3>名前</h3>
+      <p id="manual-name-row">いまの名前：<span id="manual-name-current">（名前なし）</span>
+        <button id="btn-name-change" type="button">名前を変える</button></p>
+      <p>セリフの中の名前が、選んだ名前になります。声では、名前のところだけ無音になります。</p>
       <h3>注意</h3>
       <ul>
         <li>音が出ます。声も出ます。</li>
-        <li>塗った色やライトの設定は、開いたブラウザの中に保存されます。</li>
+        <li>名前・塗った色・ライトの設定は、開いたブラウザの中に保存されます。</li>
       </ul>
     </div>
   </div>
+</div>
+
+
+<div id="name-gate" role="dialog" aria-modal="true"
+  aria-labelledby="name-title" hidden>
+  <form id="name-card">
+    <div id="name-title">なんて呼べばいいですか</div>
+    <label id="name-label" for="name-input">家伊羽治が呼ぶ、あなたの名前</label>
+    <input id="name-input" type="text" maxlength="16" autocomplete="off"
+      enterkeyhint="done" placeholder="例：たろうさん" />
+    <div id="name-preview" aria-live="polite"></div>
+    <p id="name-note">「さん」まで含めて、自由に入力できます。空欄のままでも進めます（名前なしで呼びます）。声では、名前のところだけ無音になります。あとで説明書から変えられます。</p>
+    <div id="name-actions">
+      <button class="name-btn" id="name-start" type="submit">はじめる</button>
+      <button class="name-btn" id="name-empty" type="button">名前なしではじめる</button>
+      <button class="name-btn" id="name-cancel" type="button" hidden>やめる</button>
+    </div>
+  </form>
 </div>
 
 <script src="assets/three.min.js"></script>
@@ -1583,6 +1672,118 @@
     if (d < -Math.PI) d += Math.PI*2;
     return a + d*t;
   }
+
+  /* ================= player name (public version) =================
+     The lines were written for one person (ビリホワさん). In this
+     public version the visitor picks their own name on first visit:
+     displayed text swaps ビリホワさん for the chosen name, and the
+     voice clips have just the name part silenced (see the
+     voice-data chunks), so the spoken line pauses where the name
+     is. An empty name is fine too: the name is dropped from the
+     text, tidying the punctuation around it. The choice (empty
+     included) is saved, so the gate only shows once; the manual
+     has a 名前を変える entry to reopen it. */
+  var NAME_STORAGE_KEY = 'ieihaji-player-name-v1';
+  var playerName = null;   /* null = not chosen yet, '' = no name */
+  try {
+    var savedName = localStorage.getItem(NAME_STORAGE_KEY);
+    if (savedName !== null) playerName = savedName;
+  } catch (e) { /* storage unavailable: ask every time */ }
+  var nameGateOpen = false;
+  function applyPlayerName(text){
+    if (typeof text !== 'string' || text.indexOf('ビリホワ') < 0)
+      return text;
+    if (playerName)
+      return text.split('ビリホワさん').join(playerName)
+                 .split('ビリホワ').join(playerName);
+    /* no name: drop it and tidy what surrounded it */
+    return text
+      .replace(/、ビリホワさんです/g, 'です')
+      .replace(/ビリホワさんは、/g, '')
+      .replace(/ビリホワさんの/g, '')
+      .replace(/、ビリホワさん(?=[、。…！？])/g, '')
+      .replace(/、ビリホワさん$/g, '')
+      .replace(/。ビリホワさん$/g, '。')
+      .replace(/ビリホワさん、/g, '')
+      .replace(/ビリホワさん/g, '')
+      .replace(/ビリホワ/g, '')
+      .replace(/。。/g, '。')
+      .replace(/^、/, '');
+  }
+  var nameGateEl = document.getElementById('name-gate');
+  var nameTitleEl = document.getElementById('name-title');
+  var nameInputEl = document.getElementById('name-input');
+  var namePreviewEl = document.getElementById('name-preview');
+  var nameStartEl = document.getElementById('name-start');
+  var nameEmptyEl = document.getElementById('name-empty');
+  var nameCancelEl = document.getElementById('name-cancel');
+  var nameGateMode = 'first';
+  function cleanPlayerName(v){
+    return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  }
+  function syncNamePreview(){
+    var v = cleanPlayerName(nameInputEl.value);
+    namePreviewEl.textContent = v
+      ? '「……声は、聞こえますか。' + v + '」'
+      : '「……声は、聞こえますか」';
+  }
+  function syncManualName(){
+    var el = document.getElementById('manual-name-current');
+    if (el) el.textContent = playerName ? playerName : '（名前なし）';
+  }
+  function openNameGate(mode){
+    nameGateMode = mode;
+    nameGateOpen = true;
+    nameTitleEl.textContent = mode === 'change'
+      ? '名前を変える' : 'なんて呼べばいいですか';
+    nameStartEl.textContent = mode === 'change'
+      ? 'この名前で決定' : 'はじめる';
+    nameEmptyEl.textContent = mode === 'change'
+      ? '名前なしにする' : '名前なしではじめる';
+    nameCancelEl.hidden = mode !== 'change';
+    nameInputEl.value = playerName || '';
+    syncNamePreview();
+    nameGateEl.hidden = false;
+    if (window.matchMedia('(pointer: fine)').matches)
+      nameInputEl.focus();
+  }
+  function closeNameGate(name){
+    playerName = name;
+    try { localStorage.setItem(NAME_STORAGE_KEY, name); } catch (e) {}
+    nameGateOpen = false;
+    nameGateEl.hidden = true;
+    syncManualName();
+    /* the start tap is the first gesture: unlock audio so the
+       greeting (with the chosen name in its bubble) can play */
+    if (nameGateMode === 'first' &&
+        typeof ensureAudio === 'function') ensureAudio();
+  }
+  document.getElementById('name-card')
+    .addEventListener('submit', function(ev){
+      ev.preventDefault();
+      closeNameGate(cleanPlayerName(nameInputEl.value));
+    });
+  nameEmptyEl.addEventListener('click', function(){
+    closeNameGate('');
+  });
+  nameCancelEl.addEventListener('click', function(){
+    nameGateOpen = false;
+    nameGateEl.hidden = true;
+  });
+  nameInputEl.addEventListener('input', syncNamePreview);
+  window.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape' && nameGateOpen &&
+        nameGateMode === 'change'){
+      nameGateOpen = false;
+      nameGateEl.hidden = true;
+    }
+  });
+  var nameChangeBtn = document.getElementById('btn-name-change');
+  if (nameChangeBtn) nameChangeBtn.addEventListener('click', function(){
+    openNameGate('change');
+  });
+  syncManualName();
+  if (playerName === null) openNameGate('first');
 
   /* ================= voice & sound =================
      Voice: Muse's own speaking voice, pre-generated per line
@@ -3646,7 +3847,7 @@
 
   function showBubble(item){
     var e = item.e;
-    e.bubble.textContent = item.text;
+    e.bubble.textContent = applyPlayerName(item.text);
     e.bubble.classList.add('on');
     e.bubbleUntil = performance.now() + item.dur;
     e.talkUntil = performance.now() +
@@ -5994,7 +6195,7 @@
   var logTimer = null;
   var logFadeUntil = 0;   /* bubble keeps clear while the log fades out */
   function log(text){
-    logEl.textContent = "▸ " + text;
+    logEl.textContent = "▸ " + applyPlayerName(text);
     logEl.classList.add('show');
     logFadeUntil = 0;
     clearTimeout(logTimer);
@@ -6101,7 +6302,7 @@
         important:!!important });
       return;
     }
-    e.bubble.textContent = VOICE_TEXT[lineId] || lineId;
+    e.bubble.textContent = applyPlayerName(VOICE_TEXT[lineId] || lineId);
     e.bubble.classList.add('on');
     e.bubbleUntil = performance.now() + (dur || 1900);
   }
@@ -9697,7 +9898,10 @@
   var main = createEntity(true, 1.12);
   main.x = 0; main.z = 0.45; main.y = 0;
   setState(main,'stare', 2400);
-  setTimeout(function(){
+  setTimeout(function bootLine(){
+    /* the boot line names the visitor, so it waits until the
+       first-visit name gate has been answered */
+    if (nameGateOpen){ setTimeout(bootLine, 400); return; }
     if (voicePlaying || voiceQueue.length) return;
     say(main,'boot', 2800);
     log('活動を開始した');
@@ -9714,7 +9918,7 @@
         dur:dur || 2400, important:!!opts.important,
         replaceable:!!opts.replaceable, onStart:opts.onStart || null });
     }
-    e.bubble.textContent = text;
+    e.bubble.textContent = applyPlayerName(text);
     e.bubble.classList.add('on');
     e.bubbleUntil = performance.now() + (dur || 2400);
     e.talkUntil = performance.now() + Math.min(dur || 2400, 900 + text.length * 75);
@@ -10907,7 +11111,7 @@
       case 'village': {
         setState(e, 'dance', 5600);
         wideAct.until = now + 5800;
-        mushroomBubble.textContent = pick(spot.elderLines);
+        mushroomBubble.textContent = applyPlayerName(pick(spot.elderLines));
         mushroomBubble.classList.add('on');
         mushroomTalk = { mush:null, until:now + 4600 };
         break;
@@ -16196,7 +16400,7 @@
         var lines = ['……胞子は、自由です','雨の日は、嬉しいです','傘は、脱げません',
                      '地面は、ゼリーですか','……真顔です'];
         mushroomTalk = { mush:mush, until:performance.now() + 4400 };
-        mushroomBubble.textContent = pick(lines);
+        mushroomBubble.textContent = applyPlayerName(pick(lines));
         mushroomBubble.classList.add('on');
         main.faceYaw = Math.atan2(mush.x - main.x, mush.z - main.z);
         setState(main,'stare', 4400);
@@ -18858,7 +19062,7 @@
     quizCount++;
     quizBadgeEl.textContent = 'キチガイ問題';
     quizTimerBarEl.style.display = '';
-    quizQEl.textContent = 'Q. ' + quizCurrent.q;
+    quizQEl.textContent = 'Q. ' + applyPlayerName(quizCurrent.q);
     quizScoreEl.textContent = quizScoreText();
     quizWhyEl.textContent = '';
     quizWhyEl.classList.remove('on');
@@ -18868,7 +19072,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'quiz-choice';
-      b.textContent = marks[ci] + ' ' + text;
+      b.textContent = marks[ci] + ' ' + applyPlayerName(text);
       b.addEventListener('click', function(){
         ensureAudio();
         answerQuiz(ci);
@@ -18994,7 +19198,7 @@
     quizBadgeEl.textContent = 'お話';
     quizScoreEl.textContent = '質問です';
     quizTimerBarEl.style.display = 'none';
-    quizQEl.textContent = 'Q. ' + q.q;
+    quizQEl.textContent = 'Q. ' + applyPlayerName(q.q);
     quizWhyEl.textContent = '';
     quizWhyEl.classList.remove('on');
     quizChoicesEl.innerHTML = '';
@@ -19003,7 +19207,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'quiz-choice';
-      b.textContent = marks[ci] + ' ' + text;
+      b.textContent = marks[ci] + ' ' + applyPlayerName(text);
       b.addEventListener('click', function(){
         ensureAudio();
         answerTalk(ci);
